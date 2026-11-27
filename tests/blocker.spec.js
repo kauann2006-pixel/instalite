@@ -114,16 +114,17 @@ test.describe('links escondidos', () => {
     for (const id of ['tab-home', 'logo']) expect(await isHidden(page, '#' + id), id).toBe(true);
   });
 
-  test('com os bloqueios desligados nada é escondido', async ({ context }) => {
-    const page = await makePage(context, { settings: { blockReels: false, blockExplore: false } });
+  test('Explorar desligado aparece; Reels continuam bloqueados (sem interruptor)', async ({ context }) => {
+    const page = await makePage(context, { settings: { blockReels: false, hideFeedReels: false, blockExplore: false } });
     await page.goto(BASE + '/someone/');
     await settle(page);
-    for (const id of ['reels-side', 'tab-reels', 'explore-desktop', 'profile-reels-tab', 'profile-reel']) {
-      expect(await isHidden(page, '#' + id), id).toBe(false);
+    expect(await isHidden(page, '#explore-desktop')).toBe(false);
+    for (const id of ['reels-side', 'tab-reels', 'profile-reels-tab', 'profile-reel']) {
+      expect(await isHidden(page, '#' + id), id).toBe(true);
     }
     await page.goto(BASE + '/reels/');
     await settle(page);
-    expect(pathOf(page)).toBe('/reels/');
+    expect(pathOf(page)).toBe(INBOX);
   });
 });
 
@@ -258,11 +259,12 @@ test.describe('feed', () => {
     for (const id of ['p-suggested', 'p-sponsored', 'p-reel', 'sugg-block']) expect(await isHidden(page, '#' + id), id).toBe(true);
   });
 
-  test('com os filtros desligados, o feed aparece inteiro', async ({ context }) => {
+  test('com as sugestões liberadas, o feed aparece (menos os reels)', async ({ context }) => {
     const page = await makePage(context, { settings: { hideSuggested: false, hideFeedReels: false } });
     await page.goto(BASE + '/');
     await settle(page);
-    for (const id of ['p-normal', 'p-suggested', 'p-sponsored', 'p-reel', 'sugg-block']) expect(await isHidden(page, '#' + id), id).toBe(false);
+    for (const id of ['p-normal', 'p-suggested', 'p-sponsored', 'sugg-block']) expect(await isHidden(page, '#' + id), id).toBe(false);
+    expect(await isHidden(page, '#p-reel')).toBe(true);
   });
 
   test('desligar o filtro com a página aberta mostra os posts de volta', async ({ context }) => {

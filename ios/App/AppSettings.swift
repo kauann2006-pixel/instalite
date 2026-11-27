@@ -12,12 +12,14 @@ final class AppSettings: ObservableObject {
     @Published var siteX: Bool { didSet { defaults.set(siteX, forKey: Keys.siteX) } }
 
     // Bloqueios (valem nas três redes, cada uma do seu jeito).
-    @Published var blockReels: Bool { didSet { defaults.set(blockReels, forKey: Keys.blockReels) } }
+    /// Sem interruptor: Reels ficam sempre bloqueados (shared/early.js trava o mesmo).
+    let blockReels = true
     @Published var blockExplore: Bool { didSet { defaults.set(blockExplore, forKey: Keys.blockExplore) } }
     @Published var searchDirect: Bool { didSet { defaults.set(searchDirect, forKey: Keys.searchDirect) } }
     @Published var allowDmReels: Bool { didSet { defaults.set(allowDmReels, forKey: Keys.allowDmReels) } }
     @Published var hideSuggested: Bool { didSet { defaults.set(hideSuggested, forKey: Keys.hideSuggested) } }
-    @Published var hideFeedReels: Bool { didSet { defaults.set(hideFeedReels, forKey: Keys.hideFeedReels) } }
+    /// Sem interruptor: reels no feed ficam sempre escondidos.
+    let hideFeedReels = true
     @Published var blockFeed: Bool { didSet { defaults.set(blockFeed, forKey: Keys.blockFeed) } }
     @Published var xFollowing: Bool { didSet { defaults.set(xFollowing, forKey: Keys.xFollowing) } }
     @Published var blockAppPrompts: Bool { didSet { defaults.set(blockAppPrompts, forKey: Keys.blockAppPrompts) } }
@@ -44,12 +46,10 @@ final class AppSettings: ObservableObject {
         siteInstagram = bool(Keys.siteInstagram, true)
         siteFacebook = bool(Keys.siteFacebook, true)
         siteX = bool(Keys.siteX, true)
-        blockReels = bool(Keys.blockReels, true)
         blockExplore = bool(Keys.blockExplore, true)
         searchDirect = bool(Keys.searchDirect, true)
         allowDmReels = bool(Keys.allowDmReels, true)
         hideSuggested = bool(Keys.hideSuggested, true)
-        hideFeedReels = bool(Keys.hideFeedReels, true)
         blockFeed = bool(Keys.blockFeed, false)
         xFollowing = bool(Keys.xFollowing, true)
         blockAppPrompts = bool(Keys.blockAppPrompts, true)
@@ -119,12 +119,10 @@ final class AppSettings: ObservableObject {
         static let siteInstagram = "siteInstagram"
         static let siteFacebook = "siteFacebook"
         static let siteX = "siteX"
-        static let blockReels = "blockReels"
         static let blockExplore = "blockExplore"
         static let searchDirect = "searchDirect"
         static let allowDmReels = "allowDmReels"
         static let hideSuggested = "hideSuggested"
-        static let hideFeedReels = "hideFeedReels"
         static let blockFeed = "blockFeed"
         static let xFollowing = "xFollowing"
         static let blockAppPrompts = "blockAppPrompts"

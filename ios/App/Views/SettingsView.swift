@@ -51,16 +51,12 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle("Bloquear Reels", isOn: $settings.blockReels)
                     Toggle("Bloquear Explorar, Watch e Em alta", isOn: $settings.blockExplore)
                     Toggle("Busca direta no Instagram", isOn: $settings.searchDirect)
                         .disabled(!settings.blockExplore)
                     Toggle("Reels enviados por amigos", isOn: $settings.allowDmReels)
-                        .disabled(!settings.blockReels)
                     Toggle("Bloquear o feed inteiro", isOn: $settings.blockFeed)
                     Toggle("Esconder sugestões e anúncios", isOn: $settings.hideSuggested)
-                        .disabled(settings.blockFeed)
-                    Toggle("Esconder reels no feed", isOn: $settings.hideFeedReels)
                         .disabled(settings.blockFeed)
                     Toggle("X: só \"Seguindo\"", isOn: $settings.xFollowing)
                         .disabled(settings.blockFeed)
@@ -68,7 +64,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Bloqueios")
                 } footer: {
-                    Text("Valem nas três redes. Reel de amigo: abre a partir de uma conversa; rolar para o próximo volta ao chat. Links para o app oficial e para a App Store nunca abrem.")
+                    Text("Reels ficam sempre bloqueados, inclusive no feed. Valem nas três redes. Reel de amigo: abre a partir de uma conversa; rolar para o próximo volta ao chat. Links para o app oficial e para a App Store nunca abrem.")
                 }
 
                 Section {

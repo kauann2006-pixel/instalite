@@ -30,7 +30,7 @@ Tudo roda no seu aparelho. Sem servidor, sem conta própria, sem analytics.
 | SPA | CSS injetado antes da página desenhar (nada pisca); depois o script observa `history.pushState`/`replaceState`/`popstate` + `MutationObserver`. |
 | Segurança | Mais de 6 redirecionamentos em 15 s = loop: para por 1 minuto e avisa. Nunca redireciona para uma página também bloqueada. |
 
-Cada regra tem um interruptor (popup da extensão / Ajustes do app).
+Reels ficam **sempre** bloqueados (sem interruptor, inclusive os reels do feed). As outras regras têm um interruptor (popup da extensão / Ajustes do app).
 
 ## Estrutura
 

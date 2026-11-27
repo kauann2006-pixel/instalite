@@ -57,8 +57,13 @@ test('preferências padrão iguais em early.js, na extensão e no iPhone', () =>
   const ext = Function('globalThis.INSTALITE_DEFAULT_SETTINGS = undefined;' + read('chrome-extension/src/defaults.js') + '; return globalThis.INSTALITE_DEFAULT_SETTINGS;')();
   expect(ext).toEqual(early);
   const swift = read('ios/App/AppSettings.swift');
+  const locked = Function('return ' + /var LOCKED_SETTINGS = (\{[\s\S]*?\});/.exec(read('shared/early.js'))[1])();
   for (const [key, value] of Object.entries(early)) {
-    expect(swift, `AppSettings.swift: ${key}`).toContain(`bool(Keys.${key}, ${value})`);
+    if (key in locked) {
+      expect(swift, `AppSettings.swift: ${key} travado`).toContain(`let ${key} = ${locked[key]}`);
+    } else {
+      expect(swift, `AppSettings.swift: ${key}`).toContain(`bool(Keys.${key}, ${value})`);
+    }
     expect(swift, `AppSettings.swift pageSettings: ${key}`).toContain(`"${key}": ${key}`);
   }
 });

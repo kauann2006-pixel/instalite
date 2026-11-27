@@ -42,12 +42,17 @@
     pauseAutoplay: false   // vídeo só toca quando você toca nele
   };
 
+  // Sem interruptor: Reels ficam sempre bloqueados (no site e no feed), mesmo que
+  // uma preferência antiga diga o contrário.
+  var LOCKED_SETTINGS = { blockReels: true, hideFeedReels: true };
+
   var SITE_SETTING = { instagram: 'siteInstagram', facebook: 'siteFacebook', x: 'siteX' };
 
   function settingsOf(cfg) {
     var given = (cfg && cfg.settings) || {}, out = {};
     for (var k in DEFAULT_SETTINGS) {
-      out[k] = typeof given[k] === 'boolean' ? given[k] : DEFAULT_SETTINGS[k];
+      if (LOCKED_SETTINGS.hasOwnProperty(k)) out[k] = LOCKED_SETTINGS[k];
+      else out[k] = typeof given[k] === 'boolean' ? given[k] : DEFAULT_SETTINGS[k];
     }
     return out;
   }

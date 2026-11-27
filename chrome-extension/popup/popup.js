@@ -12,12 +12,10 @@
       { key: 'siteX', title: 'X (Twitter)', hint: 'x.com' }
     ] },
     { title: 'Bloqueios', toggles: [
-      { key: 'blockReels', title: 'Bloquear Reels', hint: 'Reels do Instagram e do Facebook, e links para reels' },
       { key: 'blockExplore', title: 'Bloquear Explorar', hint: 'Explorar (Instagram), Watch/Vídeo (Facebook), Em alta (X)' },
       { key: 'searchDirect', title: 'Busca direta', hint: 'Instagram: o ícone de busca abre só a busca', needs: 'blockExplore' },
-      { key: 'allowDmReels', title: 'Reels enviados por amigos', hint: 'Assistir o reel da conversa; rolar volta ao chat', needs: 'blockReels' },
+      { key: 'allowDmReels', title: 'Reels enviados por amigos', hint: 'Assistir o reel da conversa; rolar volta ao chat' },
       { key: 'hideSuggested', title: 'Sem sugestões e anúncios', hint: 'Sugestões, "quem seguir" e patrocinados no feed', feed: true },
-      { key: 'hideFeedReels', title: 'Sem reels no feed', hint: 'Esconde posts que são reels', feed: true },
       { key: 'xFollowing', title: 'X: só "Seguindo"', hint: 'Abre em "Seguindo" e esconde "Para você"', feed: true },
       { key: 'blockFeed', title: 'Bloquear o feed inteiro', hint: 'A página inicial vai para mensagens/notificações' },
       { key: 'blockAppPrompts', title: 'Sem pop-ups "abra o app"', hint: 'Fecha os avisos para baixar ou abrir o app' }

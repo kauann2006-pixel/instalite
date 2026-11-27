@@ -25,8 +25,6 @@
   { "path": "/accounts/login/", "expect": null },
   { "path": "/reelsfan/", "expect": null },
   { "path": "/explorer_guy/", "expect": null },
-  { "path": "/reels/", "settings": { "blockReels": false }, "expect": null },
-  { "path": "/reel/AAA/", "settings": { "blockReels": false }, "expect": null },
   { "path": "/explore/", "settings": { "blockExplore": false }, "expect": null },
 
   { "site": "facebook", "path": "/reel/", "expect": "fb-reels-tab" },

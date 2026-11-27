@@ -75,7 +75,7 @@ test('popup: interruptor tem efeito imediato na aba aberta', async ({ context, w
   const extId = new URL(worker.url()).host;
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
-  await expect(popup.locator('.row')).toHaveCount(14);
+  await expect(popup.locator('.row')).toHaveCount(12);
   await expect(popup.locator('#rules')).toContainText('Regras v');
   await popup.getByRole('switch', { name: 'Bloquear o feed inteiro' }).check({ force: true });
   await expect
