@@ -122,8 +122,9 @@ preciso rodar de novo pelo Xcode.
 
 - **Tela de escolha**: ao abrir, "O que você vai abrir?" — Instagram, Facebook ou X, com
   o tempo de hoje de cada um. Em Ajustes dá para abrir uma rede direto. Voltar ao app
-  depois de 1 minuto fora mostra a escolha de novo. O ícone ⊞ no topo troca de rede
-  (cada rede continua aberta onde você parou).
+  depois de 1 minuto fora mostra a escolha de novo. Sem cabeçalho extra: o botão ⊞
+  flutuante (canto de baixo, à esquerda) troca de rede e abre os Ajustes (cada rede
+  continua aberta onde você parou).
 - Sites móveis completos (user agent do Safari); login normal, sessões só no aparelho.
 - O mesmo script da extensão é injetado (`early.js` em `atDocumentStart`, `blocker.js` em
   `atDocumentEnd`), e o lado nativo bloqueia os mesmos caminhos em `decidePolicyFor`.

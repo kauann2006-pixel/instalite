@@ -15,12 +15,14 @@ struct SiteScreen: View {
     let onBlocked: @MainActor (String, Bool) -> Void
     let onPrompt: @MainActor () -> Void
     let onOpenSite: @MainActor (String, URL) -> Void
+    /// Outras redes ligadas (id, nome), para trocar direto pelo menu.
+    let otherSites: [(id: String, name: String)]
+    let onSwitch: (String) -> Void
     let onHome: () -> Void
     let onSettings: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
-            topBar
             BrowserView(siteID: siteID, site: site, rules: rules, configJSON: configJSON, ruleSettings: ruleSettings,
                         navigator: navigator, isSiteEnabled: isSiteEnabled, onBlocked: onBlocked,
                         onPrompt: onPrompt, onOpenSite: onOpenSite)
@@ -37,6 +39,13 @@ struct SiteScreen: View {
                     }
                 }
                 .animation(.easeInOut(duration: 0.2), value: navigator.isLoading)
+                // Sem cabeçalho nativo (o site já tem o dele): um botão flutuante no
+                // canto de baixo à esquerda, acima da barra do site, abre o menu do Calmo.
+                .overlay(alignment: .bottomLeading) {
+                    menuButton
+                        .padding(.leading, 12)
+                        .padding(.bottom, siteID == "instagram" && !navigator.igBarVisible ? 12 : 66)
+                }
 
             // A barra do Instagram (sem Reels) é a navegação principal. Onde ela
             // não aparece (Direct e conversas), entra a nossa.
@@ -60,46 +69,31 @@ struct SiteScreen: View {
         }
     }
 
-    private var topBar: some View {
-        HStack(spacing: 18) {
-            Button(action: onHome) {
-                Image(systemName: "square.grid.2x2")
-                    .font(.system(size: 20))
-            }
-            .accessibilityLabel("Trocar de rede")
-            Text(site.name)
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
-            Spacer()
+    private var menuButton: some View {
+        Menu {
             if let remaining {
                 Text(remaining)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
             }
-            if let activity = site.activityPath {
-                let icon = site.activityIcon ?? "bell"
-                Button {
-                    navigator.lastTappedTab = "activity"
-                    navigator.go(activity)
-                } label: {
-                    Image(systemName: isOn(activity) ? icon + ".fill" : icon)
-                        .font(.system(size: 21))
+            Section("Trocar de rede") {
+                ForEach(otherSites, id: \.id) { other in
+                    Button(other.name) { onSwitch(other.id) }
                 }
-                .accessibilityLabel("Notificações")
+                Button(action: onHome) {
+                    Label("Todas as redes", systemImage: "square.grid.2x2")
+                }
             }
             Button(action: onSettings) {
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 21))
+                Label("Ajustes e estatísticas", systemImage: "gearshape")
             }
-            .accessibilityLabel("Ajustes e estatísticas")
+        } label: {
+            Image(systemName: "square.grid.2x2")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.primary)
+                .frame(width: 40, height: 40)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.12)))
+                .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
         }
-        .foregroundStyle(.primary)
-        .padding(.horizontal, 16)
-        .frame(height: 44)
-    }
-
-    private func isOn(_ activity: String) -> Bool {
-        let path = navigator.currentPath
-        return path.hasPrefix(activity) || (siteID == "instagram" && path.hasPrefix("/notifications"))
+        .accessibilityLabel("Menu do \(Config.appName): trocar de rede e ajustes")
     }
 }

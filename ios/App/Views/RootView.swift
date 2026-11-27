@@ -82,6 +82,10 @@ struct RootView: View {
                         onBlocked: { kind, counts in if counts { stats.record(kind: kind) } },
                         onPrompt: { stats.recordPrompt() },
                         onOpenSite: { other, url in open(other, url: url) },
+                        otherSites: enabledSites.filter { $0 != id }.compactMap { other in
+                            core.sites[other].map { (id: other, name: $0.name) }
+                        },
+                        onSwitch: { requestOpen($0) },
                         onHome: goHome,
                         onSettings: { showSettings = true })
                     .opacity(visibleSite == id ? 1 : 0)
