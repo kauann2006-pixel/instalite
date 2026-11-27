@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gera os ícones (PNG) sem dependências: um sol nascendo sobre o horizonte, em
-// verde. Bem diferente do ícone do Instagram (sem câmera, sem degradê).
+// laranja. Bem diferente dos ícones das redes e do WhatsApp (que é verde).
 //   node scripts/make-icons.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BG = [47, 111, 94];
+const BG = [214, 96, 52];
 const FG = [250, 247, 240];
 
 const CRC = new Uint32Array(256).map((_, n) => {

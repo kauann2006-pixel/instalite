@@ -7,7 +7,7 @@
   try { cfg = JSON.parse(localStorage.getItem('instalite.config') || 'null'); } catch (e) {}
   var bundled = window.__instaliteDefaultRules;
   if (!cfg || typeof cfg !== 'object') cfg = { settings: {} };
-  if (bundled && (!cfg.rules || (cfg.rules.version | 0) < (bundled.version | 0))) cfg.rules = bundled;
+  if (bundled && (!cfg.rules || !cfg.rules.sites || (cfg.rules.version | 0) < (bundled.version | 0))) cfg.rules = bundled;
   cfg.platform = 'chrome';
   window.__instaliteConfig = cfg;
 })();

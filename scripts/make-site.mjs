@@ -53,10 +53,10 @@ if (release) {
         name: 'Calmo',
         bundleIdentifier: 'com.seunome.calmo',
         developerName: owner,
-        subtitle: 'Instagram sem Reels, Explorar e feed infinito',
-        localizedDescription: 'Direct, Stories, perfis, busca e postagem — sem Reels nem Explorar.',
+        subtitle: 'Instagram, Facebook e X sem Reels nem feed infinito',
+        localizedDescription: 'Instagram, Facebook e X com mensagens, perfis, busca e postagem — sem Reels, Explorar, feed infinito nem pop-ups para abrir o app.',
         iconURL: `https://raw.githubusercontent.com/${repo}/main/ios/App/Assets.xcassets/AppIcon.appiconset/icon-1024.png`,
-        tintColor: '2F6F5E',
+        tintColor: 'D66034',
         versions: [
           {
             // Têm de bater com o Info.plist do .ipa (CFBundleShortVersionString /

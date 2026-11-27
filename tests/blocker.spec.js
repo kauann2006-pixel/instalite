@@ -305,7 +305,7 @@ test.describe('segurança', () => {
     // Regras "quebradas": o destino padrão é o próprio /reels/.
     await page.evaluate(() => {
       const cfg = JSON.parse(JSON.stringify(window.__instaliteConfig));
-      cfg.rules.redirectPath = '/reels/';
+      cfg.rules.sites.instagram.redirectPath = '/reels/';
       window.__instalite.configure(cfg);
       history.pushState({}, '', '/reels/');
     });

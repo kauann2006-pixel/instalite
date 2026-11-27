@@ -1,9 +1,10 @@
 /*!
- * InstaLite — parte "precoce" do bloqueio.
+ * InstaLite / Calmo — parte "precoce" do bloqueio.
  *
- * Roda ANTES do Instagram desenhar a página (Chrome: document_start; iPhone:
- * WKUserScript .atDocumentStart). Monta o CSS a partir de rules.json + preferências
- * e o injeta na hora, para que Reels e Explorar não pisquem na tela.
+ * Roda ANTES do site desenhar a página (Chrome: document_start; iPhone:
+ * WKUserScript .atDocumentStart). Descobre o site pelo endereço (Instagram,
+ * Facebook ou X), monta o CSS a partir de rules.json + preferências e o injeta na
+ * hora, para que Reels, Explorar e pop-ups "abra o app" não pisquem na tela.
  *
  * Também guarda o "núcleo" compartilhado (preferências padrão, casamento de
  * caminhos, montagem do CSS), usado por blocker.js nas duas plataformas.
@@ -23,16 +24,25 @@
   }
 
   // Mantenha igual a chrome-extension/src/defaults.js e ios/App/AppSettings.swift
-  // (o teste tests/rules.spec.js confere a extensão).
+  // (o teste tests/rules.spec.js confere os dois).
   var DEFAULT_SETTINGS = {
-    blockReels: true,     // /reels/, aba de reels dos perfis, reels avulsos
-    blockExplore: true,   // grade do Explorar e páginas /explore/...
-    searchDirect: true,   // ícone de busca vai direto para /explore/search/
-    allowDmReels: true,   // reel enviado por amigo numa conversa pode tocar
-    hideSuggested: true,  // feed: "Sugestões para você" e patrocinados
-    hideFeedReels: true,  // feed: posts que são reels
-    blockFeed: false      // bloquear o feed inteiro (vai para o Direct)
+    siteInstagram: true,   // Calmo cuida do Instagram
+    siteFacebook: true,    // ... do Facebook
+    siteX: true,           // ... do X (Twitter)
+    blockReels: true,      // Reels (aba, perfis, links) e vídeos curtos do Facebook
+    blockExplore: true,    // Explorar do Instagram, Watch/Vídeo do Facebook, Em alta do X
+    searchDirect: true,    // Instagram: ícone de busca vai direto para /explore/search/
+    allowDmReels: true,    // reel enviado por amigo numa conversa pode tocar
+    hideSuggested: true,   // feed: sugestões, "quem seguir" e patrocinados
+    hideFeedReels: true,   // feed: posts que são reels
+    blockFeed: false,      // bloquear o feed inteiro
+    xFollowing: true,      // X: abre em "Seguindo" e esconde "Para você"
+    blockAppPrompts: true, // esconde/fecha os pop-ups "abra o app"
+    grayscale: false,      // modo cinza (cores apagadas tiram a graça da rolagem)
+    pauseAutoplay: false   // vídeo só toca quando você toca nele
   };
+
+  var SITE_SETTING = { instagram: 'siteInstagram', facebook: 'siteFacebook', x: 'siteX' };
 
   function settingsOf(cfg) {
     var given = (cfg && cfg.settings) || {}, out = {};
@@ -42,12 +52,38 @@
     return out;
   }
 
+  function validShape(r) {
+    return !!r && typeof r === 'object' && !!r.sites && typeof r.sites === 'object';
+  }
+
   // As regras recebidas, ou as embutidas se forem mais novas / se faltarem.
   function rulesOf(cfg) {
     var given = cfg && cfg.rules, bundled = window.__instaliteDefaultRules;
-    if (!given || typeof given !== 'object' || !Array.isArray(given.blockedPaths)) return bundled || {};
-    if (bundled && (bundled.version | 0) > (given.version | 0)) return bundled;
+    if (!validShape(given)) return validShape(bundled) ? bundled : { sites: {} };
+    if (validShape(bundled) && (bundled.version | 0) > (given.version | 0)) return bundled;
     return given;
+  }
+
+  function hostMatches(host, h) {
+    host = String(host || '').toLowerCase();
+    return host === h || host.slice(-(h.length + 1)) === '.' + h;
+  }
+
+  // Qual site (das regras) é este endereço. { id, site } ou { id: null, site: null }.
+  function siteOf(rules, host) {
+    var sites = (rules && rules.sites) || {};
+    for (var id in sites) {
+      var hosts = (sites[id] && sites[id].hosts) || [];
+      for (var i = 0; i < hosts.length; i++) {
+        if (hostMatches(host, hosts[i])) return { id: id, site: sites[id] };
+      }
+    }
+    return { id: null, site: null };
+  }
+
+  function siteEnabled(id, s) {
+    var key = SITE_SETTING[id];
+    return !key || s[key] !== false;
   }
 
   // Qual preferência liga cada "kind" de regra. Desconhecido = sempre ligado
@@ -57,13 +93,15 @@
       case 'reels': return s.blockReels;
       case 'explore': return s.blockExplore;
       case 'feed': return s.blockFeed;
+      case 'suggested': return s.hideSuggested;
+      case 'prompts': return s.blockAppPrompts;
       default: return true;
     }
   }
 
-  function compile(rules) {
+  function compile(site) {
     var out = [];
-    ((rules && rules.blockedPaths) || []).forEach(function (r) {
+    ((site && site.blockedPaths) || []).forEach(function (r) {
       if (!r || typeof r.pattern !== 'string') return;
       try {
         out.push({
@@ -77,7 +115,7 @@
   }
 
   /**
-   * A primeira regra que bloqueia `path`. Igual a RulesCore.match em Swift:
+   * A primeira regra que bloqueia `path`. Igual a SiteRules.match em Swift:
    *  - regras de um tipo desligado são puladas;
    *  - uma regra com allowFrom é pulada quando o usuário permite reels de amigos
    *    e a página anterior (fromPath) casa com allowFrom (ex.: veio de /direct/).
@@ -99,9 +137,17 @@
     return exempt ? { blocked: false, exempt: exempt } : null;
   }
 
-  // ID de um reel avulso: /reel/ID/ ou /usuario/reel/ID/.
-  function reelId(path) {
-    var m = /^\/(?:[^/]+\/)?reel\/([^/?#]+)/.exec(path || '');
+  // ID de um reel avulso (cada site diz como achar: reelIdPattern).
+  var reelReCache = {};
+  function reelId(site, path) {
+    var src = site && site.reelIdPattern;
+    if (!src) return null;
+    var re = reelReCache[src];
+    if (re === undefined) {
+      try { re = new RegExp(src); } catch (e) { re = null; }
+      reelReCache[src] = re;
+    }
+    var m = re && re.exec(path || '');
     return m ? m[1] : null;
   }
 
@@ -109,6 +155,17 @@
     if (typeof e === 'string') return { kind: 'always', selector: e };
     if (e && typeof e.selector === 'string') return { kind: e.kind || 'always', selector: e.selector };
     return null;
+  }
+
+  function strings(list) {
+    return (list || []).filter(function (x) { return typeof x === 'string'; });
+  }
+
+  // Seletor CSS que só vale nas páginas do feed deste site.
+  function onPaths(paths, sel) {
+    var heads = strings(paths).map(function (p) { return 'html[data-instalite-path="' + p.replace(/["\\]/g, '') + '"]'; });
+    if (!heads.length) return null;
+    return (heads.length === 1 ? heads[0] : ':is(' + heads.join(', ') + ')') + ' ' + sel;
   }
 
   var BANNER_CSS =
@@ -119,33 +176,42 @@
     ' color: #fff; font-size: 18px; cursor: pointer; }';
 
   function buildCSS(cfg) {
-    var r = rulesOf(cfg), s = settingsOf(cfg), hide = [];
-    (r.hideSelectors || []).forEach(function (e) {
+    var r = rulesOf(cfg), s = settingsOf(cfg);
+    var info = siteOf(r, location.hostname), site = info.site;
+    if (!site || !siteEnabled(info.id, s)) return '';
+    var common = r.common || {}, hide = [];
+    (site.hideSelectors || []).forEach(function (e) {
       e = entryOf(e);
       if (e && kindEnabled(e.kind, s)) hide.push(e.selector);
     });
     if (s.blockFeed) {
-      (r.feedSelectors || []).forEach(function (x) { if (typeof x === 'string') hide.push(x); });
+      strings(site.feedSelectors).forEach(function (x) { hide.push(x); });
     } else if (s.hideFeedReels) {
-      (r.feedReelSelectors || []).forEach(function (x) {
-        if (typeof x === 'string') hide.push('html[data-instalite-path="/"] ' + x);
+      strings(site.feedReelSelectors).forEach(function (x) {
+        var scoped = onPaths(site.feedPaths, x);
+        if (scoped) hide.push(scoped);
       });
     }
     if (s.blockReels) {
-      (r.reelLinkSelectors || []).forEach(function (x) {
-        if (typeof x !== 'string') return;
+      var dm = site.dmPathPrefix;
+      strings(site.reelLinkSelectors).forEach(function (x) {
         // Reels de amigos: links mantidos dentro das conversas e no próprio reel aberto.
-        hide.push(s.allowDmReels
-          ? 'html:not([data-instalite-path^="/direct/"]):not([data-instalite-reel]) ' + x
+        hide.push(s.allowDmReels && dm
+          ? 'html:not([data-instalite-path^="' + dm.replace(/["\\]/g, '') + '"]):not([data-instalite-reel]) ' + x
           : x);
       });
     }
+    if (s.blockAppPrompts) {
+      strings(common.appLinkSelectors).forEach(function (x) { hide.push(x); });
+      hide.push('[data-instalite-prompt]');
+    }
     // Uma regra por seletor: se o navegador não entender um, só ele é descartado.
     var css = hide.map(function (x) { return x + ' { display: none !important; }'; }).join('\n');
-    if (s.blockReels && s.allowDmReels && typeof r.dmReelViewerCSS === 'string') css += '\n' + r.dmReelViewerCSS;
+    if (s.blockReels && s.allowDmReels && typeof site.dmReelViewerCSS === 'string') css += '\n' + site.dmReelViewerCSS;
     // Enquanto o app abre o "+" do Instagram (que fica no feed), o feed não aparece.
     css += '\nhtml[data-instalite-creating] main { visibility: hidden !important; }\n' + BANNER_CSS;
-    if (typeof r.extraCSS === 'string' && r.extraCSS) css += '\n' + r.extraCSS;
+    if (s.grayscale) css += '\nhtml { filter: grayscale(1) !important; }';
+    if (typeof site.extraCSS === 'string' && site.extraCSS) css += '\n' + site.extraCSS;
     return css;
   }
 
@@ -191,6 +257,8 @@
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
     settingsOf: settingsOf,
     rulesOf: rulesOf,
+    siteOf: siteOf,
+    siteEnabled: siteEnabled,
     kindEnabled: kindEnabled,
     compile: compile,
     match: match,

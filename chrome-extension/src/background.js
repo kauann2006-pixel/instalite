@@ -6,7 +6,7 @@ importScripts('/shared/rules.js', '/src/config.js', '/src/defaults.js');
 
 var BUNDLED = globalThis.__instaliteDefaultRules;
 var HOUR_MS = (globalThis.INSTALITE_RULES_INTERVAL_MIN || 60) * 60 * 1000;
-var KINDS = { reels: 1, explore: 1, feed: 1, always: 1 };
+var KINDS = { reels: 1, explore: 1, feed: 1, suggested: 1, prompts: 1, always: 1 };
 
 function dayKey(d) {
   d = d || new Date();
@@ -17,15 +17,19 @@ function dayKey(d) {
 // Mesma checagem de scripts/validate-rules.mjs (o essencial).
 function validRules(r) {
   if (!r || typeof r !== 'object' || !Number.isInteger(r.version) || r.version < 1) return false;
-  if (!Array.isArray(r.blockedPaths) || !r.blockedPaths.length) return false;
-  if (!Array.isArray(r.hideSelectors) || !Array.isArray(r.feedSelectors)) return false;
-  return r.blockedPaths.every(function (p) {
-    if (!p || typeof p.pattern !== 'string' || !KINDS[p.kind]) return false;
-    try {
-      new RegExp(p.pattern);
-      if (p.allowFrom !== undefined) new RegExp(p.allowFrom);
-    } catch (e) { return false; }
-    return true;
+  if (!r.sites || typeof r.sites !== 'object' || !Object.keys(r.sites).length) return false;
+  return Object.keys(r.sites).every(function (id) {
+    var s = r.sites[id];
+    if (!s || !Array.isArray(s.hosts) || !s.hosts.length || !Array.isArray(s.blockedPaths)) return false;
+    if (!Array.isArray(s.hideSelectors) || !Array.isArray(s.feedSelectors)) return false;
+    return s.blockedPaths.every(function (p) {
+      if (!p || typeof p.pattern !== 'string' || !KINDS[p.kind]) return false;
+      try {
+        new RegExp(p.pattern);
+        if (p.allowFrom !== undefined) new RegExp(p.allowFrom);
+      } catch (e) { return false; }
+      return true;
+    });
   });
 }
 
@@ -67,6 +71,8 @@ function updateToday(change) {
     var s = await chrome.storage.local.get('stats');
     var stats = s.stats || {}, key = dayKey();
     var day = stats[key] || { seconds: 0, blocks: 0, reels: 0, explore: 0, loops: 0 };
+    day.prompts = day.prompts || 0;
+    day.sites = day.sites || {};
     change(day);
     stats[key] = day;
     // Guarda só os últimos 30 dias.
@@ -81,7 +87,13 @@ chrome.runtime.onMessage.addListener(function (msg, sender, reply) {
   if (!msg || typeof msg !== 'object') return;
   if (msg.type === 'usage') {
     var n = Math.max(0, Math.min(120, msg.seconds | 0));
-    updateToday(function (d) { d.seconds += n; });
+    var site = /^[a-z]{1,20}$/.test(msg.site || '') ? msg.site : 'other';
+    updateToday(function (d) {
+      d.seconds += n;
+      d.sites[site] = (d.sites[site] || 0) + n;
+    });
+  } else if (msg.type === 'prompt') {
+    updateToday(function (d) { d.prompts += 1; });
   } else if (msg.type === 'blocked') {
     updateToday(function (d) {
       d.blocks += 1;

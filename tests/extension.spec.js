@@ -3,7 +3,7 @@
 import { test as base, expect, chromium } from '@playwright/test';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serveFake, BASE } from './harness.js';
+import { serveFake, BASE, SITES } from './harness.js';
 
 const extPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'chrome-extension');
 const INBOX = '/direct/inbox/';
@@ -75,7 +75,7 @@ test('popup: interruptor tem efeito imediato na aba aberta', async ({ context, w
   const extId = new URL(worker.url()).host;
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extId}/popup/popup.html`);
-  await expect(popup.locator('.row')).toHaveCount(7);
+  await expect(popup.locator('.row')).toHaveCount(14);
   await expect(popup.locator('#rules')).toContainText('Regras v');
   await popup.getByRole('switch', { name: 'Bloquear o feed inteiro' }).check({ force: true });
   await expect
@@ -99,4 +99,18 @@ test('mede tempo só com a aba ativa e visível', async ({ context, worker }) =>
   await page.waitForTimeout(16000);
   const secs = (await worker.evaluate(() => chrome.storage.local.get('stats'))).stats?.[today()]?.seconds ?? 0;
   expect(secs).toBeGreaterThanOrEqual(10);
+});
+
+test('Facebook e X: a extensão bloqueia e mede por rede', async ({ context, worker }) => {
+  await serveFake(context, { site: 'facebook' });
+  await serveFake(context, { site: 'x' });
+  const fb = await context.newPage();
+  await fb.goto(SITES.facebook.base + '/watch/');
+  await fb.waitForURL('**/notifications/', { timeout: 5000 });
+  const x = await context.newPage();
+  await x.goto(SITES.x.base + '/explore/tabs/trending');
+  await x.waitForURL(SITES.x.base + '/explore', { timeout: 5000 });
+  await expect
+    .poll(async () => (await worker.evaluate(() => chrome.storage.local.get('stats'))).stats?.[today()]?.blocks ?? 0)
+    .toBeGreaterThanOrEqual(2);
 });

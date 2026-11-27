@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Calmo — Instagram sem Reels",
+  "name": "Calmo — redes sociais sem Reels",
   "short_name": "Calmo",
-  "version": "1.0.0",
-  "description": "Use o Instagram sem Reels, Explorar e feed infinito. Mantém Direct, Stories, perfis, busca e postagem. Tudo local.",
+  "version": "1.1.0",
+  "description": "Instagram, Facebook e X sem Reels, Explorar, feed infinito e pop-ups \"abra o app\". Mantém mensagens, perfis, busca e postagem. Tudo local.",
   "minimum_chrome_version": "111",
   "icons": {
     "16": "icons/icon16.png",
@@ -26,13 +26,29 @@
   "host_permissions": ["https://*.github.io/*"],
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://www.facebook.com/*",
+        "https://web.facebook.com/*",
+        "https://m.facebook.com/*",
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://mobile.x.com/*"
+      ],
       "run_at": "document_start",
       "world": "MAIN",
       "js": ["shared/rules.js", "src/main-config.js", "shared/early.js", "shared/blocker.js"]
     },
     {
-      "matches": ["https://www.instagram.com/*"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://www.facebook.com/*",
+        "https://web.facebook.com/*",
+        "https://m.facebook.com/*",
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://mobile.x.com/*"
+      ],
       "run_at": "document_start",
       "js": ["shared/rules.js", "src/defaults.js", "src/bridge.js"]
     }

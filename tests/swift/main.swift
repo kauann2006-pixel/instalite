@@ -6,6 +6,7 @@
 import Foundation
 
 struct Case: Decodable {
+    var site: String?
     var path: String
     var from: String?
     var settings: [String: Bool]?
@@ -28,6 +29,11 @@ do {
     let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))
     var failures = 0
     for c in cases {
+        guard let site = rules.sites[c.site ?? "instagram"] else {
+            failures += 1
+            print("FALHOU: site \(c.site ?? "?") não existe")
+            continue
+        }
         var s = RuleSettings()
         if let given = c.settings {
             s.blockReels = given["blockReels"] ?? s.blockReels
@@ -35,16 +41,25 @@ do {
             s.blockFeed = given["blockFeed"] ?? s.blockFeed
             s.allowDmReels = given["allowDmReels"] ?? s.allowDmReels
         }
-        let got = rules.match(path: c.path, from: c.from, settings: s)?.id
-        let exempt = rules.isExempt(path: c.path, from: c.from, settings: s)
+        let got = site.match(path: c.path, from: c.from, settings: s)?.id
+        let exempt = site.isExempt(path: c.path, from: c.from, settings: s)
         if got != c.expect || exempt != (c.exempt ?? false) {
             failures += 1
-            print("FALHOU: \(c.path) vindo de \(c.from ?? "-"): esperado \(c.expect ?? "liberado"), veio \(got ?? "liberado") (exempt \(exempt))")
+            print("FALHOU: \(c.site ?? "instagram") \(c.path) vindo de \(c.from ?? "-"): esperado \(c.expect ?? "liberado"), veio \(got ?? "liberado") (exempt \(exempt))")
         }
     }
-    if let id = RulesCore.reelID("/someone/reel/XYZ/"), id == "XYZ" {} else {
+    let checks: [(Bool, String)] = [
+        (rules.sites["instagram"]?.reelID("/someone/reel/XYZ/") == "XYZ", "reelID do Instagram"),
+        (rules.sites["facebook"]?.reelID("/reel/123/") == "123", "reelID do Facebook"),
+        (rules.siteID(forHost: "m.facebook.com") == "facebook", "host m.facebook.com"),
+        (rules.siteID(forHost: "www.instagram.com") == "instagram", "host www.instagram.com"),
+        (rules.siteID(forHost: "x.com") == "x", "host x.com"),
+        (rules.siteID(forHost: "notx.com") == nil, "host notx.com não é do X"),
+        (rules.orderedSiteIDs.first == "instagram", "ordem dos sites"),
+    ]
+    for (ok, what) in checks where !ok {
         failures += 1
-        print("FALHOU: reelID")
+        print("FALHOU: \(what)")
     }
     print(failures == 0 ? "OK: \(cases.count) casos, Swift igual ao JavaScript." : "\(failures) falha(s).")
     exit(failures == 0 ? 0 : 1)

@@ -1,12 +1,13 @@
-# Como consertar quando o Instagram mudar o site
+# Como consertar quando o Instagram, o Facebook ou o X mudarem o site
 
-O Instagram muda a página com frequência. Quase sempre o conserto é editar
+As redes mudam as páginas com frequência. Quase sempre o conserto é editar
 **`shared/rules.json`** — sem reinstalar nada: o iPhone e a extensão baixam a versão
 nova do GitHub Pages (no máximo uma vez por hora) e usam se a `version` for maior.
 
 ## 1. Descubra o que escapou
 
-Anote **o caminho da URL** (o que vem depois de `instagram.com`) e **o que apareceu**.
+Anote **a rede**, **o caminho da URL** (o que vem depois de `instagram.com`, `facebook.com` ou `x.com`) e **o que apareceu**.
+Cada rede tem a sua parte em `sites` (`sites.instagram`, `sites.facebook`, `sites.x`).
 
 - Um Reel/Explorar abriu? → problema de **caminho** (`blockedPaths`).
 - Apareceu um link/ícone que devia sumir? → problema de **seletor** (`hideSelectors`,
@@ -15,12 +16,16 @@ Anote **o caminho da URL** (o que vem depois de `instagram.com`) e **o que apare
   `feedReelSelectors`.
 - A busca abre a grade? → `searchLinkSelectors`.
 - O "+" do app não abre o editor? → `createSelectors`.
+- Um pop-up "abra o app" escapou? → copie o texto dele (em minúsculas) para
+  `common.appPromptMarkers`; o botão de fechar vai em `common.dismissTexts`; um
+  botão "Abrir o app" solto vai em `common.appButtonTexts`.
+- X abriu em "Para você"? → textos das abas em `sites.x.preferTab`.
 - O app mostra "Bloqueios pausados" (loop)? → uma regra está brigando com o site;
   veja o passo 5.
 
 ## 2. Inspecione a página no computador
 
-1. Abra `https://www.instagram.com` no Chrome, logado.
+1. Abra a rede no Chrome, logado (`https://www.instagram.com`, `https://m.facebook.com`, `https://x.com`).
 2. Para ver o site **como no iPhone**: F12 > ícone de celular (Toggle device toolbar) >
    escolha um iPhone e recarregue.
 3. Clique com o botão direito no elemento que escapou > **Inspecionar**.
@@ -42,14 +47,17 @@ Formato (detalhes em [REGRAS.md](REGRAS.md)):
 
 ```jsonc
 {
-  "version": 2,                          // SEMPRE aumente
-  "blockedPaths": [
-    { "id": "reels-tab", "pattern": "^/reels(/|$)", "kind": "reels" }
-  ],
-  "hideSelectors": [
-    { "kind": "reels", "selector": "a[href=\"/reels/\"]" }
-  ],
-  "feedSelectors": ["a[href=\"/\"]"]
+  "version": 3,                          // SEMPRE aumente
+  "sites": {
+    "instagram": {
+      "blockedPaths": [
+        { "id": "reels-tab", "pattern": "^/reels(/|$)", "kind": "reels" }
+      ],
+      "hideSelectors": [
+        { "kind": "reels", "selector": "a[href=\"/reels/\"]" }
+      ]
+    }
+  }
 }
 ```
 

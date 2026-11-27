@@ -6,8 +6,16 @@ struct DayStats: Codable, Equatable {
     var otherBlocked = 0
     var secondsUsed = 0
     var limitExtensions = 0
+    // Campos novos são opcionais: dias gravados por versões antigas continuam lendo.
+    var promptsBlocked: Int?
+    var secondsBySite: [String: Int]?
+    /// Vezes que a pausa antes de abrir terminou em "Desistir".
+    var opensAbandoned: Int?
 
     var totalBlocked: Int { reelsBlocked + exploreBlocked + otherBlocked }
+    var prompts: Int { promptsBlocked ?? 0 }
+    var abandoned: Int { opensAbandoned ?? 0 }
+    func seconds(site: String) -> Int { secondsBySite?[site] ?? 0 }
 }
 
 struct DayEntry: Identifiable {
@@ -45,6 +53,7 @@ final class StatsStore: ObservableObject {
     var today: DayStats { days[Self.key(for: Date())] ?? DayStats() }
 
     var allTimeBlocked: Int { days.values.reduce(0) { $0 + $1.totalBlocked } }
+    var allTimePrompts: Int { days.values.reduce(0) { $0 + $1.prompts } }
 
     /// Os últimos `count` dias, incluindo hoje, do mais antigo ao mais novo.
     func recentDays(_ count: Int = 7) -> [DayEntry] {
@@ -66,7 +75,18 @@ final class StatsStore: ObservableObject {
         }
     }
 
-    func addUsage(seconds: Int) { update { $0.secondsUsed += seconds } }
+    func recordPrompt() { update { $0.promptsBlocked = $0.prompts + 1 } }
+
+    func recordAbandon() { update { $0.opensAbandoned = $0.abandoned + 1 } }
+
+    func addUsage(seconds: Int, site: String) {
+        update {
+            $0.secondsUsed += seconds
+            var bySite = $0.secondsBySite ?? [:]
+            bySite[site, default: 0] += seconds
+            $0.secondsBySite = bySite
+        }
+    }
 
     func recordLimitExtension() { update { $0.limitExtensions += 1 } }
 

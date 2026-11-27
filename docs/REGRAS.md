@@ -1,26 +1,45 @@
-# Formato do `shared/rules.json`
+# Formato do `shared/rules.json` (versão 2: várias redes)
 
-Um arquivo só, lido pela extensão (JavaScript) e pelo iPhone (Swift + o mesmo
-JavaScript dentro do web view). O app só aceita uma versão baixada se ela for válida
-**e** tiver `version` maior que a atual. Sempre há uma cópia embutida como fallback.
+Um arquivo só para a extensão e o app de iPhone. Cada rede (Instagram, Facebook, X)
+fica em `sites`; o script descobre qual usar pelo endereço da página (`hosts`).
 
-| Campo | Tipo | Para quê |
-|---|---|---|
-| `version` | inteiro ≥ 1 | Aumente a cada mudança. |
-| `redirectPath` | caminho | Para onde mandar o que é bloqueado. Padrão `/direct/inbox/`. |
-| `searchPath` | caminho | Para onde o ícone de busca leva. Padrão `/explore/search/`. |
-| `minutesPerBlockedVisit` | número | Usado na estimativa de "tempo economizado". |
-| `blockedPaths` | lista | Regras de caminho (abaixo). A **primeira** que casar vale. |
-| `hideSelectors` | lista | CSS escondido em todo lugar. Texto, ou `{ "kind", "selector" }`. O `kind` liga o seletor à preferência: `reels`, `explore`, `feed` ou `always`. |
-| `feedSelectors` | lista de textos | CSS escondido **só** quando o feed inteiro está bloqueado (links para o início). |
-| `reelLinkSelectors` | lista de textos | Links para reels avulsos. Escondidos em todo lugar, menos nas conversas (se "reels de amigos" estiver ligado). |
-| `feedReelSelectors` | lista de textos | Posts do feed que são reels (aplicados só em `/`). |
-| `feedTextMarkers` | lista de textos | Textos exatos que marcam post sugerido/patrocinado e blocos "Sugestões para você". Um por idioma. |
-| `searchLinkSelectors` | lista de textos | O link do ícone de busca (clicar vai para `searchPath`). |
-| `createSelectors` | lista de textos | O botão "+"/Nova publicação (usado pelo "+" do app de iPhone). |
-| `igBarLinks` | lista de textos | Links que existem na barra inferior do Instagram (para o app saber se ela está na tela). |
-| `dmReelViewerCSS` | texto CSS | CSS extra do visualizador de reels dentro da conversa. |
-| `extraCSS` | texto CSS | Ajustes cosméticos. O `<html>` recebe `data-instalite-path="/caminho/"` para mirar uma página. |
+```jsonc
+{
+  "version": 2,                    // aumente a cada mudança: só versão MAIOR é aceita
+  "minutesPerBlockedVisit": 2,     // estimativa de "tempo economizado"
+  "siteOrder": ["instagram", "facebook", "x"],   // ordem na tela de escolha do app
+  "common": {                      // vale para todas as redes
+    "appLinkSelectors": [...],     // links para o app/App Store (escondidos)
+    "promptContainerSelectors": [...], // onde procurar pop-ups ([role="dialog"]...)
+    "appPromptMarkers": [...],     // textos de pop-up "abra o app" (minúsculas, trecho)
+    "appButtonTexts": [...],       // botões "Abrir o app" soltos (minúsculas, texto exato)
+    "dismissTexts": [...],         // "agora não", "fechar"... (minúsculas, texto exato)
+    "appStoreIds": [...]           // apps oficiais na App Store: links nunca abrem (iPhone)
+  },
+  "sites": {
+    "instagram": {
+      "name": "Instagram",
+      "hosts": ["instagram.com"],  // inclui subdomínios (www., m.)
+      "origin": "https://www.instagram.com",   // onde o app abre a rede
+      "startPath": "/direct/inbox/",            // primeira página no app
+      "redirectPath": "/direct/inbox/",         // para onde vai o que é bloqueado
+      "searchPath": "/explore/search/",
+      "activityPath": "/accounts/activity/", "activityIcon": "heart", // botão do topo no app
+      "outLinkHosts": ["l.instagram.com"],     // redirecionador de links externos (?u=)
+      "reelIdPattern": "^/(?:[^/]+/)?reel/([^/?#]+)", // grupo 1 = id do reel
+      "dmPathPrefix": "/direct/",               // conversas (reels de amigos ficam liberados aqui)
+      "feedPaths": ["/"],                       // onde o feed aparece
+      "postSelectors": ["article"],             // cada post do feed
+      "blockedPaths": [...], "hideSelectors": [...], "feedSelectors": [...],
+      "reelLinkSelectors": [...], "feedReelSelectors": [...], "feedTextMarkers": [...],
+      "shortcuts": [ { "id": "messages", "title": "Mensagens", "icon": "paperplane", "path": "/direct/inbox/" } ]
+    },
+    "facebook": { ... },
+    "x": { ..., "preferTab": { "paths": ["/home"], "setting": "xFollowing",
+                               "preferTexts": ["seguindo", ...], "hideTexts": ["para você", ...] } }
+  }
+}
+```
 
 ## `blockedPaths`
 
@@ -28,20 +47,27 @@ JavaScript dentro do web view). O app só aceita uma versão baixada se ela for 
 { "id": "friend-reel", "pattern": "^/([^/]+/)?reel/[^/]+", "kind": "reels", "allowFrom": "^/direct/" }
 ```
 
-- `id`: nome (aparece nos testes e nas mensagens).
-- `pattern`: regex no caminho da URL. Comece com `^`. Só recursos comuns a Swift
-  (NSRegularExpression) e JavaScript; o validador recusa os que diferem.
-- `kind`: `reels` | `explore` | `feed` | `always` — qual interruptor liga a regra.
-- `redirect` (opcional): destino próprio em vez de `redirectPath`.
-- `count` (opcional, padrão `true`): conta nas estatísticas?
-- `allowFrom` (opcional): regex no caminho da página **anterior**. Se casar (e "reels
-  de amigos" estiver ligado), a página passa. É assim que o reel enviado no Direct toca.
-  Depois de aberto, o ID fica guardado; outro `/reel/<ID>` volta para a conversa.
+- `pattern`: regex no **caminho** da URL (sem domínio). Sempre comece com `^`.
+  Use só regex simples (sem `(?<nome>)`, `\p{}`, `(?i)`): o iPhone usa o motor do
+  Swift e o validador recusa o que não é igual nos dois.
+- `kind`: `reels`, `explore`, `feed` (só com "bloquear o feed"), `suggested`, `prompts`
+  ou `always`. Cada tipo é ligado por um interruptor.
+- `allowFrom` (opcional): se a página anterior casar, a página passa (reel ou vídeo de
+  amigo aberto numa conversa).
+- `redirect` (opcional): destino próprio; senão vai para `redirectPath` do site.
+- `count: false`: não conta nas estatísticas.
+
+## `hideSelectors`
+
+`"seletor"` ou `{ "kind": "reels", "selector": "..." }`. Só `href`, `aria-label`,
+`role`, `data-testid` e outros atributos estáveis — **nunca classes** (o validador recusa).
 
 ## Onde cada coisa é aplicada
 
-| | Extensão | iPhone |
+| Campo | Extensão | iPhone |
 |---|---|---|
-| CSS (`hideSelectors` etc.) | `early.js` em `document_start` | `early.js` em `.atDocumentStart` |
-| Redirecionamento em navegação interna (SPA) | `blocker.js` | `blocker.js` (`.atDocumentEnd`) |
-| Redirecionamento em carregamento completo | `blocker.js` | `decidePolicyFor` (Swift) + `blocker.js` |
+| `blockedPaths` | script da página | script + nativo (`decidePolicyFor`) |
+| seletores, textos, pop-ups, `preferTab` | script da página | script da página |
+| `origin`, `startPath`, `shortcuts`, `activityPath`, `appStoreIds` | — | nativo |
+
+Depois de editar: `npm run sync` e `npm test`.

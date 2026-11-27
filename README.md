@@ -1,14 +1,15 @@
 # InstaLite
 
-Use o Instagram **sem Reels, sem Explorar e sem feed infinito**, mantendo Direct,
-Stories, perfis, busca e postagem. Duas partes com as **mesmas regras**:
+Use **Instagram, Facebook e X** sem Reels, sem Explorar/Em alta, sem feed infinito e
+sem os pop-ups "abra o app", mantendo mensagens, Stories, perfis, busca e postagem.
+Duas partes com as **mesmas regras**:
 
 - **Extensão do Chrome** (Manifest V3), para o computador.
 - **App de iPhone** (SwiftUI + WKWebView), chamado **Calmo**.
 
 Tudo roda no seu aparelho. Sem servidor, sem conta própria, sem analytics.
 
-> Calmo/InstaLite não é afiliado, endossado nem patrocinado pelo Instagram ou pela Meta.
+> Calmo/InstaLite não é afiliado, endossado nem patrocinado pela Meta (Instagram, Facebook) nem pela X Corp.
 > Arquitetura baseada no [Unreel](https://github.com/leeohwang/Unreel) (MIT) — veja
 > [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -22,6 +23,10 @@ Tudo roda no seu aparelho. Sem servidor, sem conta própria, sem analytics.
 | Busca | O ícone de busca vai direto para `/explore/search/`, sem a grade do Explorar. |
 | Reel enviado por amigo | Abre a partir de uma conversa e toca. O ID fica guardado; se a URL virar **outro** `/reel/`, volta para a conversa. Rolagem, swipe e setas ficam travados nessa tela. |
 | Feed | Esconde reels, "Sugestões para você" e patrocinados. Opção de bloquear o feed inteiro. |
+| Facebook | Reels (`/reel/`) e Watch/Vídeo (`/watch/`) vão para as notificações; reel ou vídeo aberto a partir de uma conversa toca. No feed: sem patrocinados, "Reels e vídeos curtos" e sugestões. |
+| X | Abre em **Seguindo** (some o "Para você"); Buscar mostra só a caixa de busca, sem Em alta; anúncios e "Quem seguir" somem. |
+| Pop-ups "abra o app" | Janelas "use o app", "ativar notificações", "salvar login" recebem "Agora não" (ou somem); botões e faixas "Abrir o app" somem; links `instagram://`, `fb://`, `twitter://` e da App Store para os apps oficiais nunca abrem. |
+| Hábitos | Modo cinza; vídeo só com toque (extensão); no app: pausa antes de abrir, aviso de tempo, limite diário e horário de descanso. |
 | SPA | CSS injetado antes da página desenhar (nada pisca); depois o script observa `history.pushState`/`replaceState`/`popstate` + `MutationObserver`. |
 | Segurança | Mais de 6 redirecionamentos em 15 s = loop: para por 1 minuto e avisa. Nunca redireciona para uma página também bloqueada. |
 
@@ -33,7 +38,7 @@ Cada regra tem um interruptor (popup da extensão / Ajustes do app).
 shared/            rules.json + script de bloqueio (early.js = CSS precoce, blocker.js = comportamento)
 chrome-extension/  extensão MV3 (shared/ aqui dentro é cópia gerada por `npm run sync`)
 ios/               app SwiftUI (XcodeGen: project.yml; project-screentime.yml = opcional)
-tests/             Playwright (Instagram falso + extensão real) e checagem Swift das regras
+tests/             Playwright (Instagram, Facebook e X falsos + extensão real) e checagem Swift das regras
 docs/              instalação do iPhone, conserto, formato das regras, Screen Time
 scripts/           sync, validação, ícones, site do GitHub Pages
 .github/workflows/ testes, build do .ipa (macOS) e publicação das regras (Pages)
@@ -115,14 +120,25 @@ preciso rodar de novo pelo Xcode.
 
 ### No app
 
-- Instagram móvel completo (user agent do Safari); login normal, sessão só no aparelho.
+- **Tela de escolha**: ao abrir, "O que você vai abrir?" — Instagram, Facebook ou X, com
+  o tempo de hoje de cada um. Em Ajustes dá para abrir uma rede direto. Voltar ao app
+  depois de 1 minuto fora mostra a escolha de novo. O ícone ⊞ no topo troca de rede
+  (cada rede continua aberta onde você parou).
+- Sites móveis completos (user agent do Safari); login normal, sessões só no aparelho.
 - O mesmo script da extensão é injetado (`early.js` em `atDocumentStart`, `blocker.js` em
   `atDocumentEnd`), e o lado nativo bloqueia os mesmos caminhos em `decidePolicyFor`.
-- Links externos abrem no Safari; o app oficial do Instagram **nunca** é aberto.
-- Barra inferior nativa (Início, Busca, Criar, Mensagens, Perfil — sem Reels) onde o
-  Instagram esconde a dele (Direct e conversas).
-- Estatísticas locais: bloqueios de hoje, gráfico de 7 dias, tempo economizado estimado.
-- Limite diário opcional com a tela **"Chega por hoje"** e o botão **"Mais 5 minutos"**.
+- Links externos abrem no Safari; um link de uma rede para outra abre a outra **dentro do
+  Calmo**; os apps oficiais e a página deles na App Store **nunca** abrem.
+- Barra inferior nativa no Instagram (Início, Busca, Criar, Mensagens, Perfil — sem Reels)
+  onde o Instagram esconde a dele (Direct e conversas).
+- **Pausa antes de abrir** (opcional, como o one sec): alguns segundos respirando e
+  "para que você vai abrir?", com atalhos (Mensagens, Postar, Buscar, Notificações) ou
+  "Desistir".
+- **Aviso de tempo** a cada N minutos seguidos, **modo cinza** e **horário de descanso**
+  (as redes fecham à noite, com "Mais 5 minutos").
+- Estatísticas locais: bloqueios e pop-ups de hoje, tempo por rede, gráfico de 7 dias,
+  tempo economizado estimado, quantas vezes você desistiu de abrir.
+- Limite diário opcional (soma das redes) com **"Chega por hoje"** e **"Mais 5 minutos"**.
 - Bloqueio do app oficial por Screen Time: **opcional e desligado**, fora do build
   padrão. Exige conta paga — tabela completa em [docs/SCREEN-TIME.md](docs/SCREEN-TIME.md).
   **Se você já bloqueia o app oficial com o Opal, não precisa disso.** No Opal, bloqueie
@@ -195,11 +211,18 @@ extensão e, no iPhone, atualizar pelo SideStore (o push já gera o `.ipa` novo)
    Xcode novo pode exigir pequenos ajustes no Swift.
 6. **SideStore** — depende de VPN local e do esquema de assinatura grátis da Apple, que
    já mudou antes. Siga sempre o guia oficial.
-7. **Login no web view** — o Instagram pode passar a exigir o app para algumas
+7. **Login no web view** — as redes podem passar a exigir o app para algumas
    verificações de segurança; nesse caso, faça a verificação pelo navegador do iPhone.
+8. **Facebook e X** — as regras deles foram escritas sem acesso a uma conta logada:
+   caminhos (`/reel/`, `/watch/`, `/explore/tabs/`), `data-testid` do X e os textos de
+   anúncio ("Patrocinado", "Anúncio") são os conhecidos hoje e devem precisar de ajuste
+   no primeiro uso. Mensagens do Facebook no site móvel podem empurrar para o Messenger.
+9. **Pop-ups "abra o app"** — reconhecidos pelo texto (pt, en, es). Um pop-up com frase
+   nova escapa até a frase entrar em `common.appPromptMarkers`.
 
-Nenhum destes foi testado contra o Instagram de verdade aqui: os testes usam um
-Instagram simulado. O primeiro uso real é o teste que importa.
+Nenhum destes foi testado contra os sites de verdade aqui: os testes usam Instagram,
+Facebook e X simulados. O primeiro uso real é o teste que importa — mande um print do
+que escapar.
 
 ---
 

@@ -1,18 +1,21 @@
 import SwiftUI
 
-/// Tela "chega por hoje", com a válvula de escape "mais 5 minutos" (contada nas estatísticas).
+/// Tela de parada ("Chega por hoje", "Hora de descansar"), com a válvula de escape
+/// "mais 5 minutos" (contada nas estatísticas).
 struct LimitReachedView: View {
-    let minutes: Int
+    var icon = "sunset.fill"
+    var title = "Chega por hoje"
+    let message: String
     let onExtend: () -> Void
 
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "sunset.fill")
+            Image(systemName: icon)
                 .font(.system(size: 56))
                 .foregroundStyle(.tint)
-            Text("Chega por hoje")
+            Text(title)
                 .font(.title.bold())
-            Text("Você usou seus \(minutes) minutos de hoje. O limite volta à meia-noite.")
+            Text(message)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             Button("Mais 5 minutos", action: onExtend)

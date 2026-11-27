@@ -4,7 +4,7 @@
   --muted: #6b7280;
   --line: #e5e7eb;
   --card: #f3f4f6;
-  --accent: #2f6f5e;
+  --accent: #c8582b;
   --knob: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
@@ -14,7 +14,7 @@
     --muted: #9ca3af;
     --line: #2a2f36;
     --card: #1b1f25;
-    --accent: #5fb39a;
+    --accent: #f0915e;
     --knob: #f3f4f6;
   }
 }
@@ -58,3 +58,8 @@ footer button {
   border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer;
 }
 .note { color: var(--muted); font-size: 11.5px; margin: 8px 0 0; }
+.group {
+  margin: 0; padding: 12px 0 4px; border-bottom: 1px solid var(--line);
+  color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.bysite { color: var(--muted); font-size: 12px; margin: -4px 0 10px; }

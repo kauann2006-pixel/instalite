@@ -20,8 +20,22 @@
   }
 
   function bestRules(remote) {
-    return remote && Array.isArray(remote.blockedPaths) && (remote.version | 0) > (BUNDLED.version | 0) ? remote : BUNDLED;
+    return remote && remote.sites && typeof remote.sites === 'object' && (remote.version | 0) > (BUNDLED.version | 0) ? remote : BUNDLED;
   }
+
+  // Qual site é esta aba (instagram, facebook, x), para o tempo por rede.
+  function siteHere() {
+    var host = location.hostname.toLowerCase(), sites = (BUNDLED && BUNDLED.sites) || {};
+    for (var id in sites) {
+      var hosts = sites[id].hosts || [];
+      for (var i = 0; i < hosts.length; i++) {
+        var h = hosts[i];
+        if (host === h || host.slice(-(h.length + 1)) === '.' + h) return id;
+      }
+    }
+    return 'other';
+  }
+  var SITE = siteHere();
 
   function send() {
     if (!current) return;
@@ -59,8 +73,9 @@
     try { return JSON.parse(localStorage.getItem('instalite.outbox') || '[]'); } catch (e) { return []; }
   }
   function forward(m) {
-    if (m && m.type === 'blocked' && m.count) return safeSend({ type: 'blocked', kind: String(m.kind || '') });
+    if (m && m.type === 'blocked' && m.count) return safeSend({ type: 'blocked', kind: String(m.kind || ''), site: SITE });
     if (m && m.type === 'loop') return safeSend({ type: 'loop' });
+    if (m && m.type === 'prompt') return safeSend({ type: 'prompt', site: SITE });
     return Promise.resolve();
   }
   function drainOutbox() {
@@ -88,7 +103,7 @@
     if (!pending) return;
     var n = pending;
     pending = 0;
-    safeSend({ type: 'usage', seconds: n }).catch(function () {});
+    safeSend({ type: 'usage', seconds: n, site: SITE }).catch(function () {});
   }
   setInterval(function () {
     if (document.visibilityState === 'visible' && document.hasFocus()) pending++;
