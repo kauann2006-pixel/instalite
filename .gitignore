@@ -1,0 +1,16 @@
+node_modules/
+tests/report/
+test-results/
+_site/
+dist/
+
+# Gerados pelo XcodeGen / Xcode
+ios/*.xcodeproj/
+ios/build/
+ios/App/Info.plist
+ios/App/*.entitlements
+ios/ScreenTime/**/Info.plist
+ios/ScreenTime/*.entitlements
+xcuserdata/
+DerivedData/
+.DS_Store

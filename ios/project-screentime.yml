@@ -1,0 +1,75 @@
+# OPCIONAL: o mesmo app + bloqueio do app oficial via Screen Time.
+#   cd ios && xcodegen generate --spec project-screentime.yml
+#
+# Exige o entitlement com.apple.developer.family-controls, que NÃO existe na conta
+# Apple gratuita nem funciona pelo SideStore. Veja docs/SCREEN-TIME.md.
+# O XcodeGen junta este arquivo com project.yml (listas são somadas).
+include:
+  - project.yml
+
+targetTemplates:
+  ScreenTimeExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ScreenTime/Shared
+    entitlements:
+      path: ScreenTime/${target_name}.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - group.com.seunome.calmo
+
+targets:
+  Calmo:
+    sources:
+      - path: ScreenTime/App
+      - path: ScreenTime/Shared
+    dependencies:
+      - target: CalmoShield
+      - target: CalmoShieldAction
+    entitlements:
+      path: App/Calmo.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups:
+          - group.com.seunome.calmo
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) SCREEN_TIME"
+
+  # Tela mostrada quando o app oficial bloqueado é aberto.
+  CalmoShield:
+    templates: [ScreenTimeExtension]
+    sources:
+      - path: ScreenTime/Shield
+    info:
+      path: ScreenTime/Shield/Info.plist
+      properties:
+        CFBundleDisplayName: Calmo Shield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seunome.calmo.shield
+
+  # O que o botão do escudo faz.
+  CalmoShieldAction:
+    templates: [ScreenTimeExtension]
+    sources:
+      - path: ScreenTime/ShieldAction
+    info:
+      path: ScreenTime/ShieldAction/Info.plist
+      properties:
+        CFBundleDisplayName: Calmo Shield Action
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.seunome.calmo.shieldaction

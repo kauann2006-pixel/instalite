@@ -1,0 +1,17 @@
+{
+  "name": "instalite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Instagram sem Reels, Explorar e feed infinito: extensão do Chrome + app de iPhone com regras compartilhadas.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-shared.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "site": "node scripts/make-site.mjs",
+    "test": "node scripts/sync-shared.mjs --check && playwright test -c tests/playwright.config.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

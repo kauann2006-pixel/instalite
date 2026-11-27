@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Calmo — Instagram sem Reels",
+  "short_name": "Calmo",
+  "version": "1.0.0",
+  "description": "Use o Instagram sem Reels, Explorar e feed infinito. Mantém Direct, Stories, perfis, busca e postagem. Tudo local.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Calmo",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["https://*.github.io/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": ["shared/rules.js", "src/main-config.js", "shared/early.js", "shared/blocker.js"]
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "run_at": "document_start",
+      "js": ["shared/rules.js", "src/defaults.js", "src/bridge.js"]
+    }
+  ]
+}

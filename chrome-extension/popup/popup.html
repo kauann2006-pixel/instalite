@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Calmo</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon32.png" width="24" height="24" alt="">
+    <h1>Calmo</h1>
+  </header>
+
+  <section class="stats" aria-label="Hoje">
+    <div>
+      <strong id="time">0 min</strong>
+      <span>no Instagram hoje</span>
+    </div>
+    <div>
+      <strong id="blocks">0</strong>
+      <span>bloqueios hoje</span>
+    </div>
+  </section>
+
+  <section class="toggles" id="toggles" aria-label="Regras"></section>
+
+  <footer>
+    <span id="rules">Regras v?</span>
+    <button type="button" id="refresh">Verificar agora</button>
+  </footer>
+  <p class="note">Tudo fica neste computador. Sem analytics.</p>
+
+  <script src="../shared/rules.js"></script>
+  <script src="../src/defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

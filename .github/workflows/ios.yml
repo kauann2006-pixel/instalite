@@ -1,0 +1,105 @@
+# Gera o .ipa do app de iPhone num Mac da nuvem (runner macOS do GitHub), sem
+# assinatura. O SideStore assina no seu iPhone com o seu Apple ID e renova sozinho.
+#
+# Dispara: push em ios/** ou shared/**, ou manualmente (Actions > "iOS (.ipa)" > Run workflow).
+# Resultado: artefato "Calmo-ipa" e uma Release "ios-<número>" com o Calmo.ipa.
+name: iOS (.ipa)
+
+on:
+  workflow_dispatch:
+    inputs:
+      screen_time:
+        description: "Incluir bloqueio por Screen Time (só funciona com conta Apple PAGA; não use com SideStore)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "shared/**"
+      - "tests/swift/**"
+      - "tests/fixtures/**"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Regras funcionam em Swift (mesmos casos do teste JavaScript)
+        run: |
+          swiftc ios/App/Rules/PathRules.swift tests/swift/main.swift -o "$RUNNER_TEMP/rules-check"
+          "$RUNNER_TEMP/rules-check" shared/rules.json tests/fixtures/path-cases.json
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar o projeto Xcode
+        working-directory: ios
+        run: |
+          if [ "${{ inputs.screen_time }}" = "true" ]; then
+            xcodegen generate --spec project-screentime.yml
+          else
+            xcodegen generate
+          fi
+
+      - name: Compilar (Release, sem assinatura)
+        working-directory: ios
+        shell: bash
+        run: |
+          STATUS=0
+          xcodebuild \
+            -project Calmo.xcodeproj \
+            -scheme Calmo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build > build.log 2>&1 || STATUS=$?
+          grep -E "error:|\*\* BUILD" build.log | tail -n 60 || true
+          exit $STATUS
+
+      - name: Empacotar Calmo.ipa
+        run: |
+          APP="ios/build/Build/Products/Release-iphoneos/Calmo.app"
+          test -d "$APP"
+          # Os scripts de bloqueio e as regras precisam estar dentro do app.
+          for f in early.js blocker.js rules.json; do test -f "$APP/$f" || { echo "faltou $f no app"; exit 1; }; done
+          rm -rf dist && mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry Calmo.ipa Payload)
+          ls -lh dist/Calmo.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Calmo-ipa
+          path: dist/Calmo.ipa
+          if-no-files-found: error
+
+      - name: Publicar Release (link fixo para o SideStore)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -m1 'MARKETING_VERSION' ios/project.yml | awk '{print $2}')
+          TAG="ios-${{ github.run_number }}"
+          gh release create "$TAG" dist/Calmo.ipa \
+            --title "Calmo iOS $VERSION (build ${{ github.run_number }})" \
+            --notes "Build automático de ${{ github.sha }}. Instale pelo SideStore (veja docs/INSTALAR-IPHONE.md)." \
+            --latest
+
+      - name: Log do Xcode (se falhar)
+        if: failure()
+        run: tail -n 200 ios/build.log || true
