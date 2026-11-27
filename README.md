@@ -58,14 +58,14 @@ scripts/           sync, validação, ícones, site do GitHub Pages
    git commit -m "InstaLite"
    ```
    ```powershell
-   git remote add origin https://github.com/SEU-USUARIO/instalite.git
+   git remote add origin https://github.com/kauann2006-pixel/instalite.git
    ```
    ```powershell
    git push -u origin main
    ```
 4. No GitHub: **Settings > Pages > Source: GitHub Actions**. Depois rode
    **Actions > "Publicar regras (Pages)" > Run workflow**.
-5. Confira `https://SEU-USUARIO.github.io/instalite/rules.json` no navegador.
+5. Confira `https://kauann2006-pixel.github.io/instalite/rules.json` no navegador.
 
 Sem isso tudo funciona do mesmo jeito, só que com as regras embutidas (sem
 atualização automática).
@@ -109,7 +109,7 @@ preciso rodar de novo pelo Xcode.
    push em `ios/` ou `shared/`, ou manualmente em Actions > Run workflow.
 2. Instale o **SideStore** no iPhone uma vez (guia oficial: https://docs.sidestore.io;
    o computador pode ser Windows).
-3. No SideStore: adicione a fonte `https://SEU-USUARIO.github.io/instalite/source.json`
+3. No SideStore: adicione a fonte `https://kauann2006-pixel.github.io/instalite/source.json`
    (atualizações automáticas) ou instale o `.ipa` baixado da Release.
 4. O SideStore assina com seu Apple ID grátis e **renova sozinho** antes dos 7 dias.
 
@@ -205,8 +205,8 @@ Instagram simulado. O primeiro uso real é o teste que importa.
 
 ## 7. O que você precisa fazer manualmente
 
-- [ ] Trocar `SEU-USUARIO` em `chrome-extension/src/config.js` e `ios/App/Config.swift`.
-- [ ] Criar o repositório, dar push e ativar **Pages > GitHub Actions**.
+- [x] Trocar `SEU-USUARIO` em `chrome-extension/src/config.js` e `ios/App/Config.swift`.
+- [x] Criar o repositório, dar push e ativar **Pages > GitHub Actions**.
 - [ ] (iPhone) Trocar `com.seunome` em `ios/project.yml` se for usar o Xcode.
 - [ ] Rodar o workflow "iOS (.ipa)" e conferir se o build passou (eu não tenho Mac para
       compilar o Swift aqui — esse é o primeiro teste real do código Swift).

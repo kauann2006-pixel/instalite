@@ -1,6 +1,6 @@
 # Publica no GitHub Pages:
-#   https://SEU-USUARIO.github.io/instalite/rules.json   <- regras que o iPhone e a extensão baixam
-#   https://SEU-USUARIO.github.io/instalite/source.json   <- fonte do SideStore (atualizações do app)
+#   https://kauann2006-pixel.github.io/instalite/rules.json   <- regras que o iPhone e a extensão baixam
+#   https://kauann2006-pixel.github.io/instalite/source.json   <- fonte do SideStore (atualizações do app)
 # Ative em Settings > Pages > Source: "GitHub Actions".
 name: Publicar regras (Pages)
 

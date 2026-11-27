@@ -59,7 +59,10 @@ if (release) {
         tintColor: '2F6F5E',
         versions: [
           {
-            version: `${version}.${build}`,
+            // Têm de bater com o Info.plist do .ipa (CFBundleShortVersionString /
+            // CFBundleVersion = número do run, passado no ios.yml), senão o SideStore recusa.
+            version,
+            buildVersion: build,
             date: release.published_at,
             localizedDescription: release.body || '',
             downloadURL: ipa.browser_download_url,

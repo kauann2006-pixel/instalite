@@ -91,7 +91,7 @@ redirecionamentos em 15 s. O bloqueio para por 1 minuto para não travar. Causas
 1. Aumente `version`.
 2. `git commit` e `git push` para `main`.
 3. O workflow **"Publicar regras (Pages)"** valida e publica
-   `https://SEU-USUARIO.github.io/instalite/rules.json`.
+   `https://kauann2006-pixel.github.io/instalite/rules.json`.
 4. Em até 1 hora (ou na hora: popup > **Verificar agora**; iPhone > Ajustes >
    **Verificar regras agora**) tudo passa a usar a versão nova.
 

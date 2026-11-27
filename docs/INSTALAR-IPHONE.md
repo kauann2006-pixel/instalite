@@ -74,7 +74,7 @@ certificado de desenvolvedor grátis.
 ### 3. Instalar o Calmo pelo SideStore
 
 **Jeito 1 — fonte (recebe atualizações):** no SideStore > **Sources** > **+** e cole
-`https://SEU-USUARIO.github.io/instalite/source.json`. Instale o Calmo pela fonte.
+`https://kauann2006-pixel.github.io/instalite/source.json`. Instale o Calmo pela fonte.
 (O `source.json` é publicado pelo workflow do Pages depois do primeiro build.)
 
 **Jeito 2 — arquivo:** abra a Release no Safari do iPhone, baixe `Calmo.ipa`, depois
