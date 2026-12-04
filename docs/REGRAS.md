@@ -13,7 +13,7 @@ fica em `sites`; o script descobre qual usar pelo endereço da página (`hosts`)
     "promptContainerSelectors": [...], // onde procurar pop-ups ([role="dialog"]...)
     "appPromptMarkers": [...],     // textos de pop-up "abra o app" (minúsculas, trecho)
     "appButtonTexts": [...],       // botões "Abrir o app" soltos (minúsculas, texto exato)
-    "dismissTexts": [...],         // "agora não", "fechar"... (minúsculas, texto exato)
+    "dismissTexts": [...],         // reservado (o Calmo não clica em botões, só esconde)
     "appStoreIds": [...]           // apps oficiais na App Store: links nunca abrem (iPhone)
   },
   "sites": {

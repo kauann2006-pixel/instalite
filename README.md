@@ -25,7 +25,7 @@ Tudo roda no seu aparelho. Sem servidor, sem conta própria, sem analytics.
 | Feed | Esconde reels, "Sugestões para você" e patrocinados. Opção de bloquear o feed inteiro. |
 | Facebook | Reels (`/reel/`) e Watch/Vídeo (`/watch/`) vão para as notificações; reel ou vídeo aberto a partir de uma conversa toca. No feed: sem patrocinados, "Reels e vídeos curtos" e sugestões. |
 | X | Abre em **Seguindo** (some o "Para você"); Buscar mostra só a caixa de busca, sem Em alta; anúncios e "Quem seguir" somem. |
-| Pop-ups "abra o app" | Janelas "use o app", "ativar notificações", "salvar login" recebem "Agora não" (ou somem); botões e faixas "Abrir o app" somem; links `instagram://`, `fb://`, `twitter://` e da App Store para os apps oficiais nunca abrem. |
+| Pop-ups "abra o app" | Janelas "use o app", "ativar notificações", "salvar login" são escondidas (o Calmo nunca clica por você, para o site não achar que é um robô); botões e faixas "Abrir o app" somem; links `instagram://`, `fb://`, `twitter://` e da App Store para os apps oficiais nunca abrem. |
 | Hábitos | Modo cinza; vídeo só com toque (extensão); no app: pausa antes de abrir, aviso de tempo, limite diário e horário de descanso. |
 | SPA | CSS injetado antes da página desenhar (nada pisca); depois o script observa `history.pushState`/`replaceState`/`popstate` + `MutationObserver`. |
 | Segurança | Mais de 6 redirecionamentos em 15 s = loop: para por 1 minuto e avisa. Nunca redireciona para uma página também bloqueada. |

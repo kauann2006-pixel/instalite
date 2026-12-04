@@ -425,7 +425,8 @@
   // ---------- X: "Seguindo" no lugar de "Para você" ----------
   function textOf(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
 
-  var lastTabClick = 0;
+  // Um clique só por página carregada (nunca em repetição).
+  var tabClicked = false;
   function preferTab() {
     var t = site.preferTab;
     if (!active || !t || !settings[t.setting] || (t.paths || []).indexOf(location.pathname) === -1) return;
@@ -437,8 +438,8 @@
       if ((t.hideTexts || []).indexOf(label) !== -1 && !tabs[i].hasAttribute('data-instalite-hidden')) hideEl(tabs[i], 'tab');
       if ((t.preferTexts || []).indexOf(label) !== -1) want = tabs[i];
     }
-    if (want && want.getAttribute('aria-selected') !== 'true' && Date.now() - lastTabClick > 1500) {
-      lastTabClick = Date.now();
+    if (want && want.getAttribute('aria-selected') !== 'true' && !tabClicked) {
+      tabClicked = true;
       want.click();
     }
   }
@@ -449,15 +450,15 @@
     return false;
   }
 
-  function findDismiss(box) {
-    var dismiss = common.dismissTexts || [];
-    var cands = box.querySelectorAll('button, [role="button"], a, [aria-label]');
-    for (var i = 0; i < cands.length; i++) {
-      var c = cands[i];
-      var label = (c.getAttribute('aria-label') || '').trim().toLowerCase();
-      if (dismiss.indexOf(textOf(c)) !== -1 || (label && dismiss.indexOf(label) !== -1)) return c;
+  // A janela e a "cortina" escura em volta dela: sobe enquanto o pai não tem
+  // nada além da própria janela.
+  function promptRoot(box) {
+    var top = box, text = textOf(box);
+    for (var p = box.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      if (textOf(p) !== text || p.querySelector('a[href^="/"]:not([data-instalite-prompt])') !== box.querySelector('a[href^="/"]')) break;
+      top = p;
     }
-    return null;
+    return top;
   }
 
   function unlockScroll() {
@@ -494,6 +495,8 @@
     var markers = common.appPromptMarkers || [], buttons = common.appButtonTexts || [];
 
     // 1. Janelas (diálogos, folhas de baixo) que pedem para usar o app.
+    // Só escondemos: o Calmo NUNCA clica por você (cliques automáticos fazem o
+    // Instagram desconfiar de "comportamento automatizado").
     var boxes = [];
     try { boxes = document.querySelectorAll((common.promptContainerSelectors || []).join(', ') || '[role="dialog"]'); } catch (e) {}
     for (var i = 0; i < boxes.length; i++) {
@@ -501,17 +504,9 @@
       if (d.hasAttribute('data-instalite-prompt')) continue;
       var t = textOf(d);
       if (!t || t.length > 600 || !matchesAny(t, markers)) continue;
-      var tried = +(d.getAttribute('data-instalite-tried') || 0);
-      var btn = !tried && findDismiss(d);
-      if (btn) {
-        d.setAttribute('data-instalite-tried', String(now));
-        tap(btn);
-        post({ type: 'prompt' });
-      } else if (!tried || now - tried > 800) {
-        // Sem "Agora não", ou o clique não fechou: esconde a janela.
-        markPrompt(d);
-        unlockScroll();
-      }
+      markPrompt(promptRoot(d));
+      if (d !== promptRoot(d)) d.setAttribute('data-instalite-prompt', '');
+      unlockScroll();
     }
 
     // 2. Botões "Abrir o app" / "Obter o app" pela página.

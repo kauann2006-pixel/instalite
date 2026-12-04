@@ -17,7 +17,7 @@ Cada rede tem a sua parte em `sites` (`sites.instagram`, `sites.facebook`, `site
 - A busca abre a grade? → `searchLinkSelectors`.
 - O "+" do app não abre o editor? → `createSelectors`.
 - Um pop-up "abra o app" escapou? → copie o texto dele (em minúsculas) para
-  `common.appPromptMarkers`; o botão de fechar vai em `common.dismissTexts`; um
+  `common.appPromptMarkers` (o Calmo esconde a janela, sem clicar em nada); um
   botão "Abrir o app" solto vai em `common.appButtonTexts`.
 - X abriu em "Para você"? → textos das abas em `sites.x.preferTab`.
 - O app mostra "Bloqueios pausados" (loop)? → uma regra está brigando com o site;

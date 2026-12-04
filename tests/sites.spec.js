@@ -42,12 +42,12 @@ test.describe('Facebook', () => {
     expect(await isHidden(page, '#post-reel')).toBe(true);
   });
 
-  test('pop-up "abrir o app" é fechado pelo "Agora não" e a faixa some', async ({ context }) => {
+  test('pop-up "abrir o app" some sem nenhum clique automático, e a faixa também', async ({ context }) => {
     const page = await makePage(context, { site: 'facebook', init: 'window.__fbDialog = true;' });
     await page.goto(FB + '/');
     await settle(page, 1200);
-    expect(await page.evaluate(() => window.__dismissed)).toBe(true);
-    expect(await page.$('#app-dialog')).toBeNull();
+    expect(await page.evaluate(() => window.__dismissed)).toBeUndefined();
+    expect(await isHidden(page, '#app-dialog')).toBe(true);
     expect(await isHidden(page, '#banner')).toBe(true);
     expect(page.msgs.some((m) => m.type === 'prompt')).toBe(true);
   });
@@ -56,7 +56,7 @@ test.describe('Facebook', () => {
     const page = await makePage(context, { site: 'facebook', init: 'window.__fbDialog = true;', settings: { blockAppPrompts: false } });
     await page.goto(FB + '/');
     await settle(page, 1200);
-    expect(await page.$('#app-dialog')).not.toBeNull();
+    expect(await isHidden(page, '#app-dialog')).toBe(false);
     expect(await isHidden(page, '#banner')).toBe(false);
   });
 
@@ -121,19 +121,20 @@ test.describe('opções gerais', () => {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).filter)).toContain('grayscale');
   });
 
-  test('Instagram: diálogo de notificações recebe "Agora não"', async ({ context }) => {
+  test('Instagram: diálogo de notificações some sem clicar em nada', async ({ context }) => {
     const page = await makePage(context, {
       init: `document.addEventListener('DOMContentLoaded', function () {
         var d = document.createElement('div');
         d.setAttribute('role', 'dialog'); d.id = 'notif';
         d.innerHTML = '<h2>Ativar notificações</h2><button id="later">Agora não</button><button>Ativar</button>';
-        d.querySelector('#later').addEventListener('click', function () { d.remove(); });
+        d.querySelector('#later').addEventListener('click', function () { window.__clicked = true; });
         document.body.appendChild(d);
       });`,
     });
     await page.goto(BASE + '/direct/inbox/');
     await settle(page, 1000);
-    expect(await page.$('#notif')).toBeNull();
+    expect(await isHidden(page, '#notif')).toBe(true);
+    expect(await page.evaluate(() => window.__clicked)).toBeUndefined();
   });
 
   test('um diálogo comum (sem "app") não é mexido', async ({ context }) => {
